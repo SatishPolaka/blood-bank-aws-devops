@@ -30,7 +30,7 @@ class script{
         public function __construct(){
 
                 $server = "mysldb.c2xaso06yoce.us-east-1.rds.amazonaws.com";
-                $user = "root";
+                $user = "admin";
                 $pass = "admin123";
                 $db = "customers";
 

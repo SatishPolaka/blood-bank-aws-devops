@@ -3,7 +3,7 @@
 session_start();
 
 $host = "mysldb.c2xaso06yoce.us-east-1.rds.amazonaws.com"; /* Host name */
-$user = "root"; /* User */
+$user = "admin"; /* User */
 $password = "admin123"; /* Password */
 $dbname = "customers"; /* Database name */
 

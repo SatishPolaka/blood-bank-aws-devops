@@ -27,7 +27,7 @@ if(isset($_POST['but_logout'])){
 
 <?php
 $servername = "mysldb.c2xaso06yoce.us-east-1.rds.amazonaws.com";
-$username = "root";
+$username = "admin";
 $password = "admin123";
 $dbname = "customers";
 
