@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blood-bank-service
+  namespace: blood-bank
+spec:
+  selector:
+    app: blood-bank
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: ClusterIP

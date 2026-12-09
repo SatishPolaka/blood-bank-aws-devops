@@ -4,5 +4,6 @@ kind: ConfigMap
 metadata:
   name: bankapp-config
 data:
-  DB_HOST: "mysqldb"
+  DB_HOST: "mysldb.c2xaso06yoce.us-east-1.rds.amazonaws.com"
   DB_PORT: "3306"
+  DB_NAME: "customers"

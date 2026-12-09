@@ -1,0 +1,10 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blood-bank-config
+  namespace: blood-bank
+data:
+  DB_HOST: "mysldb.c2xaso06yoce.us-east-1.rds.amazonaws.com"
+  DB_PORT: "3306"
+  DB_NAME: "customers"

@@ -1,0 +1,73 @@
+pipeline {
+    agent any
+
+    environment {
+        AWS_REGION      = "us-east-1"
+        AWS_ACCOUNT_ID  = "331220047086"
+        ECR_REPO        = "blood-bank-app"
+        ECR_REGISTRY    = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+        IMAGE_TAG       = "${BUILD_NUMBER}"
+        GIT_REPO        = "https://github.com/satishpolaka/blood-bank-aws-devops.git"
+        K8S_MANIFEST    = "kubernetes/deployment.yml"
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: "${GIT_REPO}"
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh """
+                    docker build -t ${ECR_REPO}:${IMAGE_TAG} .
+                    docker tag ${ECR_REPO}:${IMAGE_TAG} ${ECR_REGISTRY}/${ECR_REPO}:${IMAGE_TAG}
+                    docker tag ${ECR_REPO}:${IMAGE_TAG} ${ECR_REGISTRY}/${ECR_REPO}:latest
+                """
+            }
+        }
+
+        stage('Push to ECR') {
+            steps {
+                sh """
+                    aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+                    docker push ${ECR_REGISTRY}/${ECR_REPO}:${IMAGE_TAG}
+                    docker push ${ECR_REGISTRY}/${ECR_REPO}:latest
+                """
+            }
+        }
+
+        stage('Update K8s Manifest') {
+            steps {
+                sh """
+                    sed -i 's|image:.*|image: ${ECR_REGISTRY}/${ECR_REPO}:${IMAGE_TAG}|g' ${K8S_MANIFEST}
+                    git config user.email "satishpolaka@gmail.com"
+                    git config user.name "satishpolaka"
+                    git add ${K8S_MANIFEST}
+                    git commit -m "CI: Update image tag to ${IMAGE_TAG}"
+                    git push origin main
+                """
+            }
+        }
+
+        stage('Cleanup') {
+            steps {
+                sh """
+                    docker rmi ${ECR_REGISTRY}/${ECR_REPO}:${IMAGE_TAG} || true
+                    docker rmi ${ECR_REGISTRY}/${ECR_REPO}:latest || true
+                """
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "CI Pipeline completed. ArgoCD will now sync and deploy to EKS."
+        }
+        failure {
+            echo "Pipeline failed. Check logs."
+        }
+    }
+}

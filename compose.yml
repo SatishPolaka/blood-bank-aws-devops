@@ -2,16 +2,21 @@
 services:
     mysqldb:
       container_name: mysqldb
-      image: shaikmustafa77/hussian:db
+      image: mysql:8.0
+      environment:
+        MYSQL_ROOT_PASSWORD: admin123
+        MYSQL_DATABASE: customers
+        MYSQL_USER: admin
+        MYSQL_PASSWORD: admin123
       ports:
         - "3306:3306"
+      volumes:
+        - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
 
     application:
-      container_name: mycont
-      image: shaikmustafa77/hussian:app
+      container_name: blood-bank-app
+      build: .
       ports:
-        - "1212:80"
+        - "80:80"
       depends_on:
         - mysqldb
-      
-    

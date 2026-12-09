@@ -1,238 +1,212 @@
-# ltibloodbank
+# 🩸 Blood Bank Management System
 
-# Setting up Ubuntu Machine
- 
-sudo apt-get update -y
+A cloud-native Blood Bank application built with PHP & MySQL, containerized with Docker, orchestrated with Kubernetes, and deployed on AWS with a full CI/CD pipeline using Jenkins and ArgoCD.
 
-sudo apt-get install apache2 -y
+---
 
-sudo apt-get install php libapache2-mod-php php-mysql php-curl php-gd php-json php-zip php-mbstring -y
+## 🏗️ Architecture
 
-sudo systemctl restart apache2
+```
+Developer → GitHub → Jenkins (CI) → Docker Build → AWS ECR
+                                                        ↓
+                                              ArgoCD (CD) → EKS Cluster
+                                                        ↓
+                                              Blood Bank App (PHP + MySQL RDS)
+                                                        ↓
+                                              CloudWatch (Monitoring & Logs)
+```
 
-sudo systemctl enable apache2
+---
 
-sudo apt-get install mysql-server -y
+## 🛠️ Tech Stack
 
---------------------------------------------------------------------------------------------------------------------
+| Layer | Technology |
+|---|---|
+| Application | PHP, MySQL |
+| Containerization | Docker |
+| Orchestration | Kubernetes (AWS EKS) |
+| CI Pipeline | Jenkins |
+| CD Pipeline | ArgoCD (GitOps) |
+| Infrastructure | Terraform (IaC) |
+| Cloud | AWS (EC2, RDS, ECR, EKS, CloudWatch) |
+| Version Control | GitHub |
 
-# Connecting to My SQL Database
+---
 
+## 📁 Project Structure
+
+```
+blood-bank-aws-devops/
+├── app/                        → PHP application source code
+│   ├── index.php               → Login page
+│   ├── donate-blood.php        → Donor registration
+│   ├── find-donor.php          → Search donors
+│   ├── search.php              → Advanced search
+│   ├── signup.php              → User registration
+│   ├── deletedata.php          → Admin delete donor
+│   ├── indexadmin.php          → Admin login
+│   └── config.php              → DB configuration
+├── terraform/                  → Infrastructure as Code
+│   ├── main.tf                 → Provider config
+│   ├── variables.tf            → Input variables
+│   ├── vpc.tf                  → VPC, Subnets, IGW
+│   ├── security_groups.tf      → EC2 & RDS security groups
+│   ├── ec2.tf                  → Jenkins EC2 instance
+│   ├── rds.tf                  → MySQL RDS instance
+│   ├── ecr.tf                  → ECR repository
+│   ├── eks.tf                  → EKS cluster & node group
+│   ├── cloudwatch.tf           → CloudWatch log group
+│   └── outputs.tf              → Output values
+├── kubernetes/                 → K8s manifests (ArgoCD watches)
+│   ├── deployment.yml          → App deployment
+│   ├── app-service.yml         → App service
+│   ├── db-service.yml          → DB service
+│   ├── configmaps.yml          → Config maps
+│   ├── secrets.yml             → K8s secrets
+│   ├── ingress.yml             → Ingress rules
+│   ├── hpa.yml                 → Horizontal Pod Autoscaler
+│   ├── statefulset.yml         → DB statefulset
+│   └── argocd-app.yml          → ArgoCD application config
+├── jenkins/
+│   └── Jenkinsfile             → CI pipeline only
+├── database/
+│   └── init.sql                → DB initialization script
+├── Dockerfile                  → App container image
+├── compose.yml                 → Local development
+└── README.md
+```
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+- AWS CLI configured
+- Terraform >= 1.3.0
+- kubectl
+- Docker
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/satishpolaka/blood-bank-aws-devops.git
+cd blood-bank-aws-devops
+```
+
+### 2. Deploy Infrastructure with Terraform
+```bash
+cd terraform
+terraform init
+terraform plan
+terraform apply
+```
+
+### 3. Configure kubectl for EKS
+```bash
+aws eks update-kubeconfig --region us-east-1 --name blood-bank-cluster
+```
+
+### 4. Install ArgoCD
+```bash
+kubectl create namespace argocd
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl apply -f kubernetes/argocd-app.yml
+```
+
+### 5. Local Development with Docker Compose
+```bash
+docker-compose -f compose.yml up -d
+```
+
+---
+
+## ⚙️ CI/CD Pipeline
+
+### Jenkins CI Pipeline
+```
+Code Push → Checkout → Docker Build → Push to ECR → Update K8s Manifest → Git Push
+```
+
+### ArgoCD CD Pipeline (GitOps)
+```
+Git Push (manifest change) → ArgoCD detects → Sync → Deploy to EKS
+```
+
+---
+
+## 🗄️ Database Setup
+
+```sql
+-- Connect to RDS
 mysql -h mysldb.c2xaso06yoce.us-east-1.rds.amazonaws.com -P 3306 -u admin -p
 
-# Create Database
-Create database customers;
+-- Create Database
+CREATE DATABASE customers;
+USE customers;
 
-#use DB
+-- Create donors table
+CREATE TABLE donors(
+  id int AUTO_INCREMENT primary key,
+  fname varchar(255) NOT NULL,
+  lname varchar(255) NOT NULL,
+  mobileno BIGINT UNIQUE,
+  city varchar(255) NOT NULL,
+  bfrom date, bto date, dob date,
+  bloodgroup varchar(255) NOT NULL
+);
 
-use customers;
-
-# Create table 
-create table donors(id int AUTO_INCREMENT primary key, fname varchar(255) NOT NULL , lname varchar(255) NOT NULL , mobileno BIGINT UNIQUE, city varchar(255) NOT NULL, bfrom date, bto date, dob date, bloodgroup varchar(255) NOT NULL);
-
-# Insert Values to donors table
-
-INSERT INTO `donors` (`fname`, `lname`, `mobileno`, `city`, `bfrom`, `bto`, `dob`, `bloodgroup`) VALUES
-('Srikanth', 'Koraveni', '9000736060', 'Pune', '2022-09-28', '2022-12-28', '1998-05-22', 'O_Positive'),
-('Satish', 'Reddy', '7989919097', 'Mumbai', '2022-09-17', '2022-11-18', '1998-09-30', 'O_Positive'),
-('Kranthi', 'Khaitha', '9876789871', 'Bangalore', '2022-09-16', '2022-11-08', '1996-07-02', 'B_Positive'),
-('Srinivas', 'Thota', '9812789411', 'Mumbai', '2022-09-18', '2022-10-31', '1992-07-22', 'O_Positive'),
-('Pandya', 'Loka', '9877787887', 'Mumbai', '2022-09-18', '2022-10-09', '1992-07-22', 'B_Positive'),
-('Prajodh', 'Shreya', '9812444411', 'Mumbai', '2022-08-23', '2022-10-31', '1992-07-22', 'B_Positive'),
-('Srinivas', 'Thota', '9812723411', 'Mumbai', '2022-04-19', '2022-10-07', '1992-07-22', 'B_Positive'), 
-('Zaheer', 'Khan', '7788678987', 'Chennai', '2022-09-11', '2022-12-19', '1998-11-11', 'A_Positive');
-
-
-# Create table users and assign Values for Signin/Login
-
-CREATE TABLE `users` (
-  `username` varchar(80) NOT NULL,
-  `name` varchar(80) NOT NULL,
-  `password` varchar(80) NOT NULL
+-- Create users table
+CREATE TABLE users (
+  username varchar(80) NOT NULL,
+  name varchar(80) NOT NULL,
+  password varchar(80) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-
-# Assign values to users table
-
-    INSERT INTO `users` (`username`, `name`, `password`) VALUES
-    ('yssyogesh', 'Yogesh Singh', '12345'),
-    ('bsonarika', 'Sonarika Bhadoria', '12345'),
-    ('vishal', 'Vishal Sahu', '12345'),
-    ('satish', 'Satish Reddy', '12345'),
-    ('vijay', 'Vijay mourya', '12345');
-    
-
-# Insert Single Values to a Table
-
-INSERT INTO `users` (`username`, `name`, `password`) VALUES
-('satish', 'Satish Reddy', '12345');
-
-
-#Admin Table
-
-CREATE TABLE `admin` (
-  `username` varchar(80) NOT NULL,
-  `name` varchar(80) NOT NULL,
-  `password` varchar(80) NOT NULL
+-- Create admin table
+CREATE TABLE admin (
+  username varchar(80) NOT NULL,
+  name varchar(80) NOT NULL,
+  password varchar(80) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-#insert into admin table
+-- Sample Data
+INSERT INTO donors (fname, lname, mobileno, city, bfrom, bto, dob, bloodgroup) VALUES
+('Satish', 'Reddy', '7989919097', 'Mumbai', '2024-01-01', '2024-12-31', '1995-09-30', 'O_Positive'),
+('Srikanth', 'Koraveni', '9000736060', 'Pune', '2024-01-01', '2024-12-28', '1998-05-22', 'O_Positive'),
+('Kranthi', 'Khaitha', '9876789871', 'Bangalore', '2024-01-01', '2024-11-08', '1996-07-02', 'B_Positive'),
+('Zaheer', 'Khan', '7788678987', 'Chennai', '2024-01-01', '2024-12-19', '1998-11-11', 'A_Positive');
 
-INSERT INTO `admin` (`username`, `name`, `password`) VALUES
-('admin', 'admin', '12345');
+-- Admin user
+INSERT INTO admin (username, name, password) VALUES ('admin', 'admin', '12345');
 
-#grant permissions
-GRANT ALL PRIVILEGES ON customers.* TO 'root'@'%' IDENTIFIED BY 'admin123';
-FLUSH PRIVILEGES;
+-- App users
+INSERT INTO users (username, name, password) VALUES ('satish', 'Satish Reddy', '12345');
+```
 
+---
 
-=================================================================================================
-                                #IMP Points
--------------------------------------------------------------------------------------------------
-if connection from linux ec2 to DB is not connecting, then add inbound rule to DB SG as AURORA and assign SG of EC2 Instance.
+## 📊 AWS Infrastructure
 
+| Resource | Details |
+|---|---|
+| EC2 (Jenkins) | m7i-flex.large, Ubuntu |
+| RDS MySQL | db.t3.micro, MySQL 8.0 |
+| EKS Cluster | blood-bank-cluster |
+| EKS Nodes | 2x t3.medium |
+| ECR | blood-bank-app |
+| Region | us-east-1 |
 
-#DB Endpoint needs to be added
+---
 
-vi donate-blood.php
-vi find-donor.php
-vi config.php
-vi search.php
-vi signup.php
-vi deletedata.php
+## 📈 Monitoring
 
-Add admin table name in indexadmin.php
+- Apache access logs pushed to **CloudWatch** log group: `myapache-error-log`
+- CloudWatch Agent installed on EC2 via `user_data`
+- Log stream per instance ID
 
-Hackathon Repo consists of latest code
+---
 
-# Important Notes To Remember
+## 👨💻 Author
 
-Add Endpoint URL of the DB to the congig.php and also for the pages which need the DB Details
-
-If the Database or Table name is changes please change it accordingly.
-
-
-Example: donate-blood.php, find-donor.php, config.php, signup.php, search.php {login}.
-
-NOTE: Add donors table name to index.php and add admin table name to indexadmin.php
-
-===================================================================================================
----------------------------------------------------------------------------------------------------
-
-# Git Commands
-
-git clone URL
-
-git clone --branch branchname URL
-
-sudo git init
-
-sudo git remote add origin "https://github.com/satishpolaka/blood-bank-aws-devops.git"
-
-sudo git remote -v
-
-sudo git add .
-
-sudo git commit -m ""
-
-git remote set-url origin https://github.com/satishpolaka/blood-bank-aws-devops.git
-
-sudo git push origin master
-
-# Upload new files
-
-sudo git init
-
-sudo git add .
-
-sudo git commit -m ""
-
-sudo git push origin master
-
---------------------------------------------------------------------------------------------------------------------
-
-# Install Jenkins
-
-sudo apt-get update
-
-sudo apt-get install openjdk-8-jdk
-
-wget -q -O - https://pkg.jenkins.io/debian-stable/jenkins.io.key | sudo apt-key add -
-
-sudo sh -c 'echo deb https://pkg.jenkins.io/debian-stable binary/ > /etc/apt/sources.list.d/jenkins.list'
-
-sudo apt-get update
-
-sudo apt-get install jenkins
-
-sudo apt install git
-
---------------------------------------------------------------------------------------------------------------------
-
-# Push Apache Logs to Cloud Watch
-
-1.	Create an EC2 Instance
-
-2.	Create a Role with CloudWatchAgentServerPolicy and attach to EC2 Instance.
-
-3.	Update the Instance
-
-sudo apt-get update
-
-4.	Install Apache2 or any other web server on the Ec2 Instance
-
-Sudo apt-get install apache2
-
-5.	Download the Package using wget
-
-sudo wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
-
-6.	Install CloudWatch Agent 
-
-sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
-
-7.	Create configuration 
-
-vi /opt/aws/amazon-cloudwatch-agent/bin/config.json
-
-{
-     "agent": {
-         "run_as_user": "root"
-     },    
-     "logs": {
-         "logs_collected": {
-             "files": {
-                 "collect_list": [
-                     {
-                         "file_path": "/var/log/apache2/access.log",
-                         "log_group_name": "myapache-error-log",
-                         "log_stream_name": "{instance_id}"
-                     }
-                 ]
-             }
-         }
-     }
-}
-
-8.	Command to Start CloudWatch Service
-
-sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json -s
-
-9.	Now Navigate the AWS Cosole and go to Cloud Watch you can see the log group as mentioned in the config.json and the logs will be flown as the path given in config.json
-
-[NOTE: Check for the config.json syntax for the brackets, Create and assign CloudWatchAgentServerPolicy to Instance]
-
---------------------------------------------------------------------------------------------------------------------
-
-# Important SQL Commands for use
-
-DELETE FROM Customers;
-
-show columns from donors;
-
-
-<html>
-  <body>
-    Hi this is webpage after making changes in GitHub Repo and CI CD Made visible here
-  </body>
-</html>
+**Satish Reddy**
+- GitHub: [@satishpolaka](https://github.com/satishpolaka)
+- Repo: [blood-bank-aws-devops](https://github.com/satishpolaka/blood-bank-aws-devops)
