@@ -15,7 +15,7 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                git branch: 'main', url: "${GIT_REPO}"
+                git branch: 'main', credentialsId: 'github-creds', url: "${GIT_REPO}"
             }
         }
 
@@ -41,14 +41,16 @@ pipeline {
 
         stage('Update K8s Manifest') {
             steps {
-                sh """
-                    sed -i 's|image:.*|image: ${ECR_REGISTRY}/${ECR_REPO}:${IMAGE_TAG}|g' ${K8S_MANIFEST}
-                    git config user.email "satishpolaka@gmail.com"
-                    git config user.name "satishpolaka"
-                    git add ${K8S_MANIFEST}
-                    git commit -m "CI: Update image tag to ${IMAGE_TAG}"
-                    git push origin main
-                """
+                withCredentials([usernamePassword(credentialsId: 'github-creds', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+                    sh """
+                        sed -i 's|image:.*|image: ${ECR_REGISTRY}/${ECR_REPO}:${IMAGE_TAG}|g' ${K8S_MANIFEST}
+                        git config user.email "satishpolaka@gmail.com"
+                        git config user.name "satishpolaka"
+                        git add ${K8S_MANIFEST}
+                        git commit -m "CI: Update image tag to ${IMAGE_TAG}"
+                        git push https://${GIT_USER}:${GIT_TOKEN}@github.com/satishpolaka/blood-bank-aws-devops.git main
+                    """
+                }
             }
         }
 
