@@ -79,7 +79,7 @@ I configured the Jenkins pipeline to run the CI stages, including source checkou
 
 Argo CD is used for the CD part. This screenshot shows the `blood-bank-app` application in a Healthy and Synced state, with auto-sync enabled. Argo CD watches the Git repository and applies the Kubernetes manifests to the cluster.
 
-![Argo CD blood-bank application](docs/images/argocd-application.jpg)
+![Argo CD blood-bank application](docs/images/rgocd-application.jpg)
 
 ## Technology stack
 
