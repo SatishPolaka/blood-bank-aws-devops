@@ -7,8 +7,8 @@ $user = "admin"; /* User */
 $password = "admin123"; /* Password */
 $dbname = "customers"; /* Database name */
 
+mysqli_report(MYSQLI_REPORT_OFF);
 $con = mysqli_connect($host, $user, $password,$dbname);
-// Check connection
 if (!$con) {
  $db_error = "Connection failed: " . mysqli_connect_error();
 }

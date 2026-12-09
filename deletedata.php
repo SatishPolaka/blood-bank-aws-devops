@@ -15,6 +15,7 @@ $servername = "blood-bank-db.c2xaso06yoce.us-east-1.rds.amazonaws.com";
 $username   = "admin";
 $password   = "admin123";
 $dbname     = "customers";
+mysqli_report(MYSQLI_REPORT_OFF);
 $conn = new mysqli($servername, $username, $password, $dbname);
 
 if($conn->connect_error){

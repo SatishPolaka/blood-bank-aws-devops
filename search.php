@@ -19,6 +19,7 @@ if(isset($_POST['sub'])){
     $username   = "admin";
     $password   = "admin123";
     $dbname     = "customers";
+    mysqli_report(MYSQLI_REPORT_OFF);
     $conn = new mysqli($servername, $username, $password, $dbname);
 
     $bloodgroup = mysqli_real_escape_string($conn, $_POST['select']);
