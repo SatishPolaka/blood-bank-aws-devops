@@ -2,7 +2,7 @@
 class script {
     public $con;
     public function __construct(){
-        $server = "mysldb.c2xaso06yoce.us-east-1.rds.amazonaws.com";
+        $server = "blood-bank-db.c2xaso06yoce.us-east-1.rds.amazonaws.com";
         $user   = "admin";
         $pass   = "admin123";
         $db     = "customers";

@@ -11,7 +11,7 @@ if(isset($_POST['but_logout'])){
 }
 
 $message = "";
-$servername = "mysldb.c2xaso06yoce.us-east-1.rds.amazonaws.com";
+$servername = "blood-bank-db.c2xaso06yoce.us-east-1.rds.amazonaws.com";
 $username   = "admin";
 $password   = "admin123";
 $dbname     = "customers";
