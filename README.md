@@ -67,19 +67,19 @@ These screenshots show the application and the CI/CD flow I worked on.
 
 The home page has options to register as a donor and search for donors. The numbers shown in the cards are the values displayed by the application UI; they should not be treated as verified live platform statistics.
 
-![Blood Bank application home page](docs/images/blood-bank-home.webp)
+![Blood Bank application home page](docs/images/blood-bank-home.jpg)
 
 ### Jenkins CI pipeline
 
 I configured the Jenkins pipeline to run the CI stages, including source checkout, Docker image build, pushing the image to Amazon ECR, updating the Kubernetes manifest and cleanup.
 
-![Jenkins blood-bank-ci pipeline](docs/images/jenkins-ci-pipeline.webp)
+![Jenkins blood-bank-ci pipeline](docs/images/jenkins-ci-pipeline.jpg)
 
 ### Argo CD application status
 
 Argo CD is used for the CD part. This screenshot shows the `blood-bank-app` application in a Healthy and Synced state, with auto-sync enabled. Argo CD watches the Git repository and applies the Kubernetes manifests to the cluster.
 
-![Argo CD blood-bank application](docs/images/argocd-application.webp)
+![Argo CD blood-bank application](docs/images/argocd-application.jpg)
 
 ## Technology stack
 
